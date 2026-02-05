@@ -318,6 +318,36 @@
       padding-top: 8px;
       border-top: 1px solid rgba(0,0,0,0.15);
     }
+
+    .tax-savings {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 8px;
+    }
+
+    .tax-savings h3 {
+      font-size: 0.95rem;
+      color: #2e7d32;
+      margin-bottom: 12px;
+    }
+
+    .tax-savings-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 5px 0;
+      color: #2e7d32;
+    }
+
+    .tax-savings-total {
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding-top: 8px;
+      border-top: 1px solid rgba(46,125,50,0.2);
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -436,6 +466,26 @@
         <label for="homeAppreciation">Home Appreciation (%)</label>
         <input type="number" id="homeAppreciation" value="3" min="-10" max="20" step="0.5">
       </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-title">Tax Savings</div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="marginalTaxRate">Federal Tax Rate (%)</label>
+        <input type="number" id="marginalTaxRate" value="32" min="0" max="50" step="1">
+      </div>
+      <div class="input-group">
+        <label for="stateTaxRate">CA State Tax Rate (%)</label>
+        <input type="number" id="stateTaxRate" value="9.3" min="0" max="15" step="0.1">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="standardDeduction">Federal Standard Deduction ($)</label>
+      <input type="number" id="standardDeduction" value="29200" min="0">
     </div>
 
     <div class="btn-row">
@@ -581,6 +631,46 @@
             <span>Total</span>
             <span id="mortgageTotalMonthly">$0</span>
           </div>
+        </div>
+      </div>
+
+      <div class="tax-savings" id="taxSavings">
+        <h3>💰 Annual Tax Savings (Homeowner - California)</h3>
+        <div class="tax-savings-item">
+          <span>Mortgage Interest (Year 1)</span>
+          <span id="yearOneInterest">$0</span>
+        </div>
+        <div class="tax-savings-item">
+          <span>Property Tax (Annual)</span>
+          <span id="yearPropertyTax">$0</span>
+        </div>
+        <div class="tax-savings-item">
+          <span>Total Itemized Deductions</span>
+          <span id="totalDeductions">$0</span>
+        </div>
+        <div class="tax-savings-item">
+          <span>Federal Standard Deduction</span>
+          <span id="standardDeductionDisplay">$0</span>
+        </div>
+        <div class="tax-savings-item">
+          <span>Federal Benefit Over Standard</span>
+          <span id="deductionBenefit">$0</span>
+        </div>
+        <div class="tax-savings-item">
+          <span>Federal Tax Savings</span>
+          <span id="federalTaxSavings">$0</span>
+        </div>
+        <div class="tax-savings-item">
+          <span>CA State Tax Savings</span>
+          <span id="stateTaxSavings">$0</span>
+        </div>
+        <div class="tax-savings-item tax-savings-total">
+          <span>Total Annual Tax Savings</span>
+          <span id="annualTaxSavings">$0</span>
+        </div>
+        <div class="tax-savings-item tax-savings-total">
+          <span>Monthly Effective Savings</span>
+          <span id="monthlyTaxSavings">$0</span>
         </div>
       </div>
 
@@ -771,13 +861,58 @@
 
       // Update monthly diff to use total (with utilities)
       document.getElementById('monthlyDiff').textContent = (totalMonthly > rentTotalMonthly ? '+' : '') + formatCurrency(totalMonthly - rentTotalMonthly);
+
+      // Tax Savings Calculation (California)
+      const federalTaxRate = parseFloat(document.getElementById('marginalTaxRate').value) / 100 || 0;
+      const stateTaxRate = parseFloat(document.getElementById('stateTaxRate').value) / 100 || 0;
+      const standardDeduction = parseFloat(document.getElementById('standardDeduction').value) || 0;
+
+      // Year 1 interest (most interest is paid early in the loan)
+      // Calculate first year's interest by summing monthly interest payments
+      let yearOneInterest = 0;
+      let remainingBalance = loanAmount;
+      for (let month = 0; month < 12; month++) {
+        const monthlyInterestPayment = remainingBalance * monthlyRate;
+        yearOneInterest += monthlyInterestPayment;
+        const principalPayment = monthlyPrincipalInterest - monthlyInterestPayment;
+        remainingBalance -= principalPayment;
+      }
+
+      // Annual property tax (no SALT cap for California state taxes)
+      const yearPropertyTax = homePrice * (propertyTaxRate / 100);
+
+      // Total itemized deductions (mortgage interest + property tax)
+      const totalItemizedDeductions = yearOneInterest + yearPropertyTax;
+
+      // Federal: Benefit over standard deduction
+      const federalDeductionBenefit = Math.max(0, totalItemizedDeductions - standardDeduction);
+      const federalTaxSavings = federalDeductionBenefit * federalTaxRate;
+
+      // California State: Mortgage interest is fully deductible
+      // CA standard deduction is $5,363 (single) or $10,726 (married) - using itemized for simplicity
+      const stateTaxSavings = (yearOneInterest + yearPropertyTax) * stateTaxRate;
+
+      // Total savings
+      const annualTaxSavings = federalTaxSavings + stateTaxSavings;
+      const monthlyTaxSavings = annualTaxSavings / 12;
+
+      // Update tax savings display
+      document.getElementById('yearOneInterest').textContent = formatCurrency(yearOneInterest);
+      document.getElementById('yearPropertyTax').textContent = formatCurrency(yearPropertyTax);
+      document.getElementById('totalDeductions').textContent = formatCurrency(totalItemizedDeductions);
+      document.getElementById('standardDeductionDisplay').textContent = formatCurrency(standardDeduction);
+      document.getElementById('deductionBenefit').textContent = formatCurrency(federalDeductionBenefit);
+      document.getElementById('federalTaxSavings').textContent = formatCurrency(federalTaxSavings);
+      document.getElementById('stateTaxSavings').textContent = formatCurrency(stateTaxSavings);
+      document.getElementById('annualTaxSavings').textContent = formatCurrency(annualTaxSavings);
+      document.getElementById('monthlyTaxSavings').textContent = formatCurrency(monthlyTaxSavings);
     }
 
     const inputFields = [
       'homePrice', 'downPayment', 'apr', 'loanAmountInput', 'aprLoan',
       'loanTerm', 'propertyTax', 'insurance', 'hoa', 'pge', 'water',
       'trash', 'internet', 'mobile', 'currentRent', 'rentIncrease',
-      'investmentReturn', 'homeAppreciation'
+      'investmentReturn', 'homeAppreciation', 'marginalTaxRate', 'stateTaxRate', 'standardDeduction'
     ];
 
     function saveData() {
