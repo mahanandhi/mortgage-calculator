@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mortgage Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 1.5rem;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #555;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4a90d9;
+    }
+
+    .row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .row .input-group {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #4a90d9;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #3a7bc8;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-row button {
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+
+    .save-status {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #28a745;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .results {
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid #eee;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-label {
+      color: #666;
+    }
+
+    .result-value {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .result-value.total {
+      color: #4a90d9;
+      font-size: 1.2rem;
+    }
+
+    .breakdown {
+      margin-top: 15px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+
+    .breakdown h3 {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 5px 0;
+      color: #666;
+    }
+
+    .toggle-group {
+      display: flex;
+      background: #f0f0f0;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: white;
+      color: #333;
+      font-weight: 500;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-divider {
+      border-top: 2px solid #e0e0e0;
+      margin: 25px 0 20px 0;
+      padding-top: 20px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      color: #333;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .comparison {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .comparison.buy-wins {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+    }
+
+    .comparison.rent-wins {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+    }
+
+    .comparison h3 {
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .comparison.buy-wins h3 {
+      color: #155724;
+    }
+
+    .comparison.rent-wins h3 {
+      color: #721c24;
+    }
+
+    .comparison-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 5px 0;
+    }
+
+    .comparison.buy-wins .comparison-item {
+      color: #155724;
+    }
+
+    .comparison.rent-wins .comparison-item {
+      color: #721c24;
+    }
+
+    .comparison-highlight {
+      font-weight: 600;
+      font-size: 1rem;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.1);
+      margin-top: 8px;
+    }
+
+    .side-by-side {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .cost-column {
+      flex: 1;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .cost-column.rent {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+    }
+
+    .cost-column.mortgage {
+      background: #cce5ff;
+      border: 1px solid #4a90d9;
+    }
+
+    .cost-column h4 {
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .cost-column.rent h4 {
+      color: #856404;
+    }
+
+    .cost-column.mortgage h4 {
+      color: #004085;
+    }
+
+    .cost-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 4px 0;
+    }
+
+    .cost-column.rent .cost-line {
+      color: #856404;
+    }
+
+    .cost-column.mortgage .cost-line {
+      color: #004085;
+    }
+
+    .cost-total {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mortgage Calculator</h1>
+
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="homePriceMode" onclick="setMode('homePrice')">Home Price</button>
+      <button class="toggle-btn" id="loanAmountMode" onclick="setMode('loanAmount')">Loan Amount</button>
+    </div>
+
+    <div id="homePriceInputs">
+      <div class="input-group">
+        <label for="homePrice">Home Price ($)</label>
+        <input type="number" id="homePrice" value="400000" min="0">
+      </div>
+
+      <div class="row">
+        <div class="input-group">
+          <label for="downPayment">Down Payment (%)</label>
+          <input type="number" id="downPayment" value="20" min="0" max="100">
+        </div>
+        <div class="input-group">
+          <label for="apr">Interest Rate (%)</label>
+          <input type="number" id="apr" value="6.5" min="0" max="30" step="0.125">
+        </div>
+      </div>
+    </div>
+
+    <div id="loanAmountInputs" class="hidden">
+      <div class="row">
+        <div class="input-group">
+          <label for="loanAmountInput">Loan Amount ($)</label>
+          <input type="number" id="loanAmountInput" value="320000" min="0">
+        </div>
+        <div class="input-group">
+          <label for="aprLoan">Interest Rate (%)</label>
+          <input type="number" id="aprLoan" value="6.5" min="0" max="30" step="0.125">
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="loanTerm">Loan Term</label>
+        <select id="loanTerm">
+          <option value="15">15 Years</option>
+          <option value="30" selected>30 Years</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="propertyTax">Property Tax (%/year)</label>
+        <input type="number" id="propertyTax" value="1.2" min="0" max="10" step="0.1">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="insurance">Home Insurance ($/year)</label>
+        <input type="number" id="insurance" value="1500" min="0">
+      </div>
+      <div class="input-group">
+        <label for="hoa">HOA ($/month)</label>
+        <input type="number" id="hoa" value="0" min="0">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="pge">PG&E ($/month)</label>
+        <input type="number" id="pge" value="150" min="0">
+      </div>
+      <div class="input-group">
+        <label for="water">Water ($/month)</label>
+        <input type="number" id="water" value="75" min="0">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="trash">Trash ($/month)</label>
+        <input type="number" id="trash" value="50" min="0">
+      </div>
+      <div class="input-group">
+        <label for="internet">Internet ($/month)</label>
+        <input type="number" id="internet" value="80" min="0">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="mobile">Mobile ($/month)</label>
+      <input type="number" id="mobile" value="100" min="0">
+    </div>
+
+    <div class="section-divider">
+      <div class="section-title">Rent Comparison</div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="currentRent">Current Rent ($/month)</label>
+        <input type="number" id="currentRent" value="2500" min="0">
+      </div>
+      <div class="input-group">
+        <label for="rentIncrease">Annual Rent Increase (%)</label>
+        <input type="number" id="rentIncrease" value="3" min="0" max="20" step="0.5">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="investmentReturn">Investment Return (%)</label>
+        <input type="number" id="investmentReturn" value="7" min="0" max="30" step="0.5">
+      </div>
+      <div class="input-group">
+        <label for="homeAppreciation">Home Appreciation (%)</label>
+        <input type="number" id="homeAppreciation" value="3" min="-10" max="20" step="0.5">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="calculate()">Calculate</button>
+      <button class="btn-secondary" onclick="saveData()">Save</button>
+    </div>
+    <div class="save-status" id="saveStatus"></div>
+
+    <div class="results" id="results" style="display: none;">
+      <div class="result-item">
+        <span class="result-label">Monthly Payment</span>
+        <span class="result-value total" id="monthlyPayment">$0</span>
+      </div>
+      <div class="result-item" id="loanAmountRow">
+        <span class="result-label">Loan Amount</span>
+        <span class="result-value" id="loanAmount">$0</span>
+      </div>
+      <div class="result-item" id="downPaymentRow">
+        <span class="result-label">Down Payment</span>
+        <span class="result-value" id="downPaymentAmount">$0</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Total Interest Paid</span>
+        <span class="result-value" id="totalInterest">$0</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Total Cost of Loan</span>
+        <span class="result-value" id="totalCost">$0</span>
+      </div>
+
+      <div class="breakdown">
+        <h3>Monthly Breakdown</h3>
+        <div class="breakdown-item">
+          <span>Principal & Interest</span>
+          <span id="principalInterest">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>Property Tax</span>
+          <span id="monthlyTax">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>Home Insurance</span>
+          <span id="monthlyInsurance">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>HOA</span>
+          <span id="monthlyHoa">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>PG&E</span>
+          <span id="monthlyPge">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>Water</span>
+          <span id="monthlyWater">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>Trash</span>
+          <span id="monthlyTrash">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>Internet</span>
+          <span id="monthlyInternet">$0</span>
+        </div>
+        <div class="breakdown-item">
+          <span>Mobile</span>
+          <span id="monthlyMobile">$0</span>
+        </div>
+      </div>
+
+      <div class="side-by-side">
+        <div class="cost-column rent">
+          <h4>Monthly Rent Costs</h4>
+          <div class="cost-line">
+            <span>Rent</span>
+            <span id="rentOnlyDisplay">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>PG&E</span>
+            <span id="rentPge">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Water</span>
+            <span id="rentWater">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Trash</span>
+            <span id="rentTrash">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Internet</span>
+            <span id="rentInternet">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Mobile</span>
+            <span id="rentMobile">$0</span>
+          </div>
+          <div class="cost-line cost-total">
+            <span>Total</span>
+            <span id="rentTotalMonthly">$0</span>
+          </div>
+        </div>
+
+        <div class="cost-column mortgage">
+          <h4>Monthly Mortgage Costs</h4>
+          <div class="cost-line">
+            <span>Principal & Interest</span>
+            <span id="mortgagePI">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Property Tax</span>
+            <span id="mortgageTax">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Insurance</span>
+            <span id="mortgageIns">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>HOA</span>
+            <span id="mortgageHoa">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>PG&E</span>
+            <span id="mortgagePge">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Water</span>
+            <span id="mortgageWater">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Trash</span>
+            <span id="mortgageTrash">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Internet</span>
+            <span id="mortgageInternet">$0</span>
+          </div>
+          <div class="cost-line">
+            <span>Mobile</span>
+            <span id="mortgageMobile">$0</span>
+          </div>
+          <div class="cost-line cost-total">
+            <span>Total</span>
+            <span id="mortgageTotalMonthly">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison" id="rentComparison">
+        <h3 id="comparisonTitle">Rent vs Buy Comparison</h3>
+        <div class="comparison-item">
+          <span>Monthly Difference (Mortgage - Rent)</span>
+          <span id="monthlyDiff">$0</span>
+        </div>
+        <div class="comparison-item">
+          <span>After <span id="loanTermYears">30</span> Years - Total Rent Paid</span>
+          <span id="totalRentCost">$0</span>
+        </div>
+        <div class="comparison-item">
+          <span>After <span id="loanTermYears2">30</span> Years - Total Mortgage Paid</span>
+          <span id="totalBuyCost">$0</span>
+        </div>
+        <div class="comparison-item">
+          <span>Home Value (with appreciation)</span>
+          <span id="futureHomeValue">$0</span>
+        </div>
+        <div class="comparison-item">
+          <span>Down Payment Invested Instead</span>
+          <span id="investedDownPayment">$0</span>
+        </div>
+        <div class="comparison-item comparison-highlight">
+          <span id="verdictLabel">Net Benefit</span>
+          <span id="netBenefit">$0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'homePrice';
+
+    function formatCurrency(amount) {
+      return '$' + amount.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('homePriceMode').classList.toggle('active', mode === 'homePrice');
+      document.getElementById('loanAmountMode').classList.toggle('active', mode === 'loanAmount');
+      document.getElementById('homePriceInputs').classList.toggle('hidden', mode !== 'homePrice');
+      document.getElementById('loanAmountInputs').classList.toggle('hidden', mode !== 'loanAmount');
+      document.getElementById('loanAmountRow').classList.toggle('hidden', mode === 'loanAmount');
+      document.getElementById('downPaymentRow').classList.toggle('hidden', mode === 'loanAmount');
+      calculate();
+    }
+
+    function calculate() {
+      let loanAmount, homePrice, downPaymentAmount, apr;
+
+      if (currentMode === 'homePrice') {
+        homePrice = parseFloat(document.getElementById('homePrice').value) || 0;
+        const downPaymentPercent = parseFloat(document.getElementById('downPayment').value) || 0;
+        apr = parseFloat(document.getElementById('apr').value) || 0;
+        downPaymentAmount = homePrice * (downPaymentPercent / 100);
+        loanAmount = homePrice - downPaymentAmount;
+      } else {
+        loanAmount = parseFloat(document.getElementById('loanAmountInput').value) || 0;
+        apr = parseFloat(document.getElementById('aprLoan').value) || 0;
+        homePrice = loanAmount;
+        downPaymentAmount = 0;
+      }
+
+      const loanTerm = parseInt(document.getElementById('loanTerm').value);
+      const propertyTaxRate = parseFloat(document.getElementById('propertyTax').value) || 0;
+      const yearlyInsurance = parseFloat(document.getElementById('insurance').value) || 0;
+      const hoa = parseFloat(document.getElementById('hoa').value) || 0;
+      const pge = parseFloat(document.getElementById('pge').value) || 0;
+      const water = parseFloat(document.getElementById('water').value) || 0;
+      const trash = parseFloat(document.getElementById('trash').value) || 0;
+      const internet = parseFloat(document.getElementById('internet').value) || 0;
+      const mobile = parseFloat(document.getElementById('mobile').value) || 0;
+
+      const monthlyRate = apr / 100 / 12;
+      const numPayments = loanTerm * 12;
+
+      let monthlyPrincipalInterest;
+      if (monthlyRate === 0) {
+        monthlyPrincipalInterest = loanAmount / numPayments;
+      } else {
+        monthlyPrincipalInterest = loanAmount *
+          (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+          (Math.pow(1 + monthlyRate, numPayments) - 1);
+      }
+
+      const monthlyTax = (homePrice * (propertyTaxRate / 100)) / 12;
+      const monthlyInsurance = yearlyInsurance / 12;
+      const totalMonthly = monthlyPrincipalInterest + monthlyTax + monthlyInsurance + hoa + pge + water + trash + internet + mobile;
+
+      const totalPaid = monthlyPrincipalInterest * numPayments;
+      const totalInterest = totalPaid - loanAmount;
+
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('monthlyPayment').textContent = formatCurrency(totalMonthly);
+      document.getElementById('loanAmount').textContent = formatCurrency(loanAmount);
+      document.getElementById('downPaymentAmount').textContent = formatCurrency(downPaymentAmount);
+      document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+      document.getElementById('totalCost').textContent = formatCurrency(totalPaid + downPaymentAmount);
+      document.getElementById('principalInterest').textContent = formatCurrency(monthlyPrincipalInterest);
+      document.getElementById('monthlyTax').textContent = formatCurrency(monthlyTax);
+      document.getElementById('monthlyInsurance').textContent = formatCurrency(monthlyInsurance);
+      document.getElementById('monthlyHoa').textContent = formatCurrency(hoa);
+      document.getElementById('monthlyPge').textContent = formatCurrency(pge);
+      document.getElementById('monthlyWater').textContent = formatCurrency(water);
+      document.getElementById('monthlyTrash').textContent = formatCurrency(trash);
+      document.getElementById('monthlyInternet').textContent = formatCurrency(internet);
+      document.getElementById('monthlyMobile').textContent = formatCurrency(mobile);
+
+      // Rent vs Buy comparison
+      const currentRent = parseFloat(document.getElementById('currentRent').value) || 0;
+      const rentIncreaseRate = parseFloat(document.getElementById('rentIncrease').value) / 100 || 0;
+      const investmentReturn = parseFloat(document.getElementById('investmentReturn').value) / 100 || 0;
+      const homeAppreciation = parseFloat(document.getElementById('homeAppreciation').value) / 100 || 0;
+
+      // Housing-only costs (mortgage + tax + insurance + HOA, excluding utilities)
+      const monthlyHousingCost = monthlyPrincipalInterest + monthlyTax + monthlyInsurance + hoa;
+
+      // Calculate total rent paid over loan term with annual increases
+      let totalRentPaid = 0;
+      let yearlyRent = currentRent * 12;
+      for (let year = 0; year < loanTerm; year++) {
+        totalRentPaid += yearlyRent;
+        yearlyRent *= (1 + rentIncreaseRate);
+      }
+
+      // Total buying cost (mortgage payments only, not utilities)
+      const totalMortgagePayments = monthlyHousingCost * numPayments;
+
+      // Future home value with appreciation
+      const futureHomeValue = homePrice * Math.pow(1 + homeAppreciation, loanTerm);
+
+      // If renting, down payment could be invested
+      const investedDownPayment = downPaymentAmount * Math.pow(1 + investmentReturn, loanTerm);
+
+      // Net wealth comparison
+      // Buying: You own the home worth futureHomeValue, paid totalMortgagePayments + downPayment
+      // Renting: You paid totalRentPaid, but have investedDownPayment
+      const buyingNetWealth = futureHomeValue - totalMortgagePayments - downPaymentAmount;
+      const rentingNetWealth = investedDownPayment - totalRentPaid;
+      const netBenefit = buyingNetWealth - rentingNetWealth;
+
+      const comparisonEl = document.getElementById('rentComparison');
+      const buyWins = netBenefit > 0;
+      comparisonEl.classList.toggle('buy-wins', buyWins);
+      comparisonEl.classList.toggle('rent-wins', !buyWins);
+
+      document.getElementById('comparisonTitle').textContent = buyWins
+        ? 'Buying is better by ' + formatCurrency(Math.abs(netBenefit))
+        : 'Renting is better by ' + formatCurrency(Math.abs(netBenefit));
+
+      document.getElementById('loanTermYears').textContent = loanTerm;
+      document.getElementById('loanTermYears2').textContent = loanTerm;
+      document.getElementById('totalRentCost').textContent = formatCurrency(totalRentPaid);
+      document.getElementById('totalBuyCost').textContent = formatCurrency(totalMortgagePayments + downPaymentAmount);
+      document.getElementById('futureHomeValue').textContent = formatCurrency(futureHomeValue);
+      document.getElementById('investedDownPayment').textContent = formatCurrency(investedDownPayment);
+      document.getElementById('verdictLabel').textContent = buyWins ? 'Buying Advantage' : 'Renting Advantage';
+      document.getElementById('netBenefit').textContent = formatCurrency(Math.abs(netBenefit));
+
+      // Side-by-side monthly costs
+      const utilities = pge + water + trash + internet + mobile;
+      const rentTotalMonthly = currentRent + utilities;
+
+      // Rent column
+      document.getElementById('rentOnlyDisplay').textContent = formatCurrency(currentRent);
+      document.getElementById('rentPge').textContent = formatCurrency(pge);
+      document.getElementById('rentWater').textContent = formatCurrency(water);
+      document.getElementById('rentTrash').textContent = formatCurrency(trash);
+      document.getElementById('rentInternet').textContent = formatCurrency(internet);
+      document.getElementById('rentMobile').textContent = formatCurrency(mobile);
+      document.getElementById('rentTotalMonthly').textContent = formatCurrency(rentTotalMonthly);
+
+      // Mortgage column
+      document.getElementById('mortgagePI').textContent = formatCurrency(monthlyPrincipalInterest);
+      document.getElementById('mortgageTax').textContent = formatCurrency(monthlyTax);
+      document.getElementById('mortgageIns').textContent = formatCurrency(monthlyInsurance);
+      document.getElementById('mortgageHoa').textContent = formatCurrency(hoa);
+      document.getElementById('mortgagePge').textContent = formatCurrency(pge);
+      document.getElementById('mortgageWater').textContent = formatCurrency(water);
+      document.getElementById('mortgageTrash').textContent = formatCurrency(trash);
+      document.getElementById('mortgageInternet').textContent = formatCurrency(internet);
+      document.getElementById('mortgageMobile').textContent = formatCurrency(mobile);
+      document.getElementById('mortgageTotalMonthly').textContent = formatCurrency(totalMonthly);
+
+      // Update monthly diff to use total (with utilities)
+      document.getElementById('monthlyDiff').textContent = (totalMonthly > rentTotalMonthly ? '+' : '') + formatCurrency(totalMonthly - rentTotalMonthly);
+    }
+
+    const inputFields = [
+      'homePrice', 'downPayment', 'apr', 'loanAmountInput', 'aprLoan',
+      'loanTerm', 'propertyTax', 'insurance', 'hoa', 'pge', 'water',
+      'trash', 'internet', 'mobile', 'currentRent', 'rentIncrease',
+      'investmentReturn', 'homeAppreciation'
+    ];
+
+    function saveData() {
+      const data = { mode: currentMode };
+      inputFields.forEach(id => {
+        const el = document.getElementById(id);
+        data[id] = el.value;
+      });
+      localStorage.setItem('mortgageCalcData', JSON.stringify(data));
+      const status = document.getElementById('saveStatus');
+      status.textContent = 'Saved!';
+      setTimeout(() => status.textContent = '', 2000);
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem('mortgageCalcData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        inputFields.forEach(id => {
+          const el = document.getElementById(id);
+          if (data[id] !== undefined && data[id] !== '' && data[id] !== '0') {
+            el.value = data[id];
+          }
+        });
+        if (data.mode) {
+          currentMode = data.mode;
+          document.getElementById('homePriceMode').classList.toggle('active', data.mode === 'homePrice');
+          document.getElementById('loanAmountMode').classList.toggle('active', data.mode === 'loanAmount');
+          document.getElementById('homePriceInputs').classList.toggle('hidden', data.mode !== 'homePrice');
+          document.getElementById('loanAmountInputs').classList.toggle('hidden', data.mode !== 'loanAmount');
+          document.getElementById('loanAmountRow').classList.toggle('hidden', data.mode === 'loanAmount');
+          document.getElementById('downPaymentRow').classList.toggle('hidden', data.mode === 'loanAmount');
+        }
+      }
+    }
+
+    // Load saved data and calculate on page load
+    loadData();
+    calculate();
+  </script>
+</body>
+</html>
